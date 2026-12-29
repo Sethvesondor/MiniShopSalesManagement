@@ -1,0 +1,84 @@
+@startuml
+' MiniShop class diagram for MiniShopSalesManagement (showing relationships)
+
+package "MiniShopSalesManagement.Models" {
+  class Product {
+	+string ProductId
+	+string ProductName
+	+string Category
+	+decimal Price
+	+int Stock
+	+Product()
+	+Product(string productId, string productName, string category, decimal price, int stock)
+  }
+
+  class Customer {
+	+string CustomerId
+	+string CustomerName
+	+string Gender
+	+string Phone
+	+string Address
+	+Customer()
+	+Customer(string customerId, string customerName, string gender, string phone, string address)
+  }
+
+  class Sale {
+	+string SaleId
+	+DateTime SaleDate
+	+string CustomerId
+	+string CustomerName
+	+string ProductId
+	+string ProductName
+	+int Quantity
+	+decimal UnitPrice
+	+decimal Total
+	+Sale()
+  }
+}
+
+package "MiniShopSalesManagement.Data" {
+  class DataStore <<static>> {
+	+BindingList<Product> Products
+	+BindingList<Customer> Customers
+	+BindingList<Sale> Sales
+	+void LoadAll()
+	+void SaveProducts()
+	+void SaveCustomers()
+	+void SaveSales()
+	+string GenerateNextProductId()
+	+string GenerateNextCustomerId()
+	+string GenerateNextSaleId()
+  }
+
+  class DatabaseConfig <<static>> {
+	+const string ConnectionString
+  }
+}
+
+package "MiniShopSalesManagement.Forms" {
+  class MainForm
+  class ProductForm
+  class CustomerForm
+  class SalesForm
+}
+
+' Relationships
+DataStore o-- Product : contains
+DataStore o-- Customer : contains
+DataStore o-- Sale : contains
+
+ProductForm ..> DataStore : uses
+ProductForm ..> Product : manipulates
+CustomerForm ..> DataStore : uses
+CustomerForm ..> Customer : manipulates
+SalesForm ..> DataStore : uses
+SalesForm ..> Product : reads
+SalesForm ..> Customer : reads
+
+MainForm ..> ProductForm : opens
+MainForm ..> CustomerForm : opens
+MainForm ..> SalesForm : opens
+
+DatabaseConfig ..> DataStore : provides connection string
+
+@enduml
